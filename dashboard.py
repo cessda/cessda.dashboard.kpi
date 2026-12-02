@@ -176,7 +176,7 @@ def main_page(request: Request) -> None:
 
             # ── Objective filter ───────────────────────────────────────────
             with ui.column().classes("gap-2"):
-                ui.label("Objective")
+                ui.label("ESFRI Objective")
 
                 objective_buttons: dict[str, ui.chip] = {}
 
@@ -237,7 +237,7 @@ def main_page(request: Request) -> None:
 
             # ── Year range ─────────────────────────────────────────────────
             with ui.column().classes("gap-2"):
-                ui.label("Year range").classes("")
+                ui.label("Year range (for trend)").classes("")
                 with ui.row().classes("w-full gap-2 items-center"):
                     year_start = (
                         ui.number(
@@ -297,14 +297,13 @@ def main_page(request: Request) -> None:
         with ui.column().classes("flex-1 p-6 gap-4"):
             ui.markdown("""
                 ### CESSDA Key Performance Indicators (C-KPIs)
-                CESSDA has been a Landmark of the European Strategy Forum on Research
-                Infrastructures (ESFRI) since 2016.
-                CESSDA monitors its contribution to the European Research Area and alignment with the ESFRI objectives through a set of CESSDA key performance indicators (C-KPIs).
+                CESSDA has been a Landmark of the European Strategy Forum on Research Infrastructures (ESFRI) since 2016. CESSDA monitors its contribution to the European Research Area and alignment with the ESFRI objectives through a set of CESSDA key performance indicators (C-KPIs).
+                
                 This dashboard presents these indicators and provides an overview of the collective outcomes achieved across the consortium. It is intended to support performance monitoring and trend analysis.
 
                 **Trend**: The blue line shows the yearly total for countries with available data; the dashed grey line shows their median.
 
-                **Interaction**: Select a country in the right panel to display its result as a dashed grey line.
+                **Interaction**: Select a country to display its trend as a blue line, with the consortium median shown as a dashed grey line for comparison.
 
                 **Update frequency**: Annual
                 """)
@@ -317,9 +316,9 @@ def main_page(request: Request) -> None:
             def build_table_header():
                 with ui.row().classes("w-full px-4 py-2 rounded-t gap-0"):
                     ui.label("KPI").classes(" flex-1 text-bold")
-                    ui.label("Sum").classes(" w-28 text-right text-bold")
-                    ui.label("Median").classes("w-28 text-right text-bold")
-                    ui.label("Countries").classes(" w-20 text-right text-bold")
+                    ui.label("Sum").classes(" w-28 text-center text-bold")
+                    ui.label("Median").classes("w-28 text-center text-bold")
+                    ui.label("Countries").classes(" w-20 text-center text-bold")
                     ui.label("Trend").classes(" w-32 text-right text-bold")
 
             def refresh_table():
@@ -334,7 +333,7 @@ def main_page(request: Request) -> None:
                     if state.reference_year
                     else (int(stats_df["year"].iloc[0]) if not stats_df.empty else "—")
                 )
-                reference_year_label.set_text(f"Stats for year: {ref_year}")
+                reference_year_label.set_text(f"Sum and median for year: {ref_year}")
 
                 with table_container:
                     build_table_header()
@@ -372,9 +371,9 @@ def main_page(request: Request) -> None:
                                 ui.label(label_text)
                                 if entry and entry.description:
                                     ui.label(unit_text).classes("text-xs")
-                            ui.label(_fmt_number(sum_val)).classes("w-28 text-right")
-                            ui.label(_fmt_number(median_val)).classes("w-28 text-right")
-                            ui.label(_fmt_number(n_val)).classes("w-20 text-right")
+                            ui.label(_fmt_number(sum_val)).classes("w-28 text-center")
+                            ui.label(_fmt_number(median_val)).classes("w-28 text-center")
+                            ui.label(_fmt_number(n_val)).classes("w-20 text-center")
                             with ui.element("div").classes("w-32 flex justify-end"):
                                 kpi_ts = ts_df[ts_df["kpi"] == kpi_id]
                                 if not kpi_ts.dropna(subset=["value"]).empty:
