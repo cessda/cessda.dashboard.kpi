@@ -67,6 +67,13 @@ def apply_cessda_theme() -> None:
         line-height: 1.35;
         text-align: left;
       }
+
+      .vega-embed .vega-actions,
+      .vega-embed details,
+      .vega-embed summary {
+        display: none !important;
+        visibility: hidden !important;
+      }
     </style>
     """)
 
@@ -303,7 +310,7 @@ def main_page(request: Request) -> None:
 
                 **Trend**: The blue line shows the yearly total for countries with available data; the dashed grey line shows their median.
 
-                **Interaction**: Select a country to display its trend as a blue line, with the consortium median shown as a dashed grey line for comparison.
+                **Interaction**: Select a country to display its value in the *Sum* column and its *Trend* as a blue line. The *Median* column continues to show the median across all reporting countries, displayed as a dashed grey line in the *Trend* chart for comparison.
 
                 **Update frequency**: Annual
                 """)
