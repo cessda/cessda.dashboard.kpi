@@ -176,15 +176,21 @@ def build_comparison_chart(
     )
 
     # Selected countries
-    selected_df = data[data['countryname'].isin(selected_countries)].dropna(subset=['value'])
+    selected_df = data[
+        data['countryname'].isin(selected_countries)
+    ].dropna(subset=['value'])
 
+    # Country trend lines
     country_layer = (
         alt.Chart(selected_df)
         .mark_line(strokeWidth=2)
         .encode(
             x='year:O',
             y=alt.Y('value:Q', title=None),
-            color=alt.Color('countryname:N', legend=alt.Legend(title='Country')),
+            color=alt.Color(
+                'countryname:N',
+                legend=alt.Legend(title='Country')
+            ),
             tooltip=[
                 alt.Tooltip('countryname:N'),
                 alt.Tooltip('year:O'),
@@ -193,8 +199,31 @@ def build_comparison_chart(
         )
     )
 
+    # Blue dots for individual country observations
+    country_points = (
+        alt.Chart(selected_df)
+        .mark_circle(
+            size=120,
+            color=_COLOR_PRIMARY,
+            opacity=1,
+            stroke='white',
+            strokeWidth=1.5,
+            clip=False
+        )
+        .encode(
+            x=alt.X('year:O', scale=alt.Scale(padding=0.2),
+            y=alt.Y('value:Q', title=None),
+            tooltip=[
+                alt.Tooltip('countryname:N'),
+                alt.Tooltip('year:O'),
+                alt.Tooltip('value:Q', format=',.0f'),
+            ],
+        )
+    )
+    )
     return (
-        alt.layer(median_layer, country_layer)
+        alt.layer(median_layer, country_layer, country_points)
         .properties(width=width, height=height)
         .configure(**_base_theme()['config'].to_dict())
     )
+    

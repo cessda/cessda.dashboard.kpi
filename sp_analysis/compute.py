@@ -127,36 +127,48 @@ def compute_dashboard_data(
     agg_mode: AggMode = 'sum',
     reference_year: int | None = None,
 ) -> dict:
-    """Single entry-point for the NiceGUI dashboard.
+    """Single entry-point for the NiceGUI dashboard."""
 
-    Combines filtering, time-series aggregation, and latest-year stats
-    into one call.  Returns a dict so callers can access only what they need.
+    # 1. Dataset respecting the selected country (for Sum and trend)
+    filtered = filter_data(
+        long_df,
+        countries=countries,
+        kpis=kpis,
+        year_range=year_range
+    )
 
-    Parameters
-    ----------
-    long_df:
-        Output of ``prepare_by_kpi_all_countries``.
-    countries:
-        Countries to include.  None → all.
-    kpis:
-        KPIs to include.  None → all.
-    year_range:
-        Year window.  None → all years.
-    agg_mode:
-        Aggregation mode for the time series ('sum' or 'median').
-    reference_year:
-        Year used for the stats table.  None → latest with data.
+    # 2. Dataset including ALL countries (for consortium median)
+    filtered_all = filter_data(
+        long_df,
+        countries=None,
+        kpis=kpis,
+        year_range=year_range
+    )
 
-    Returns
-    -------
-    dict with keys:
-        ``filtered``   — filtered long dataframe (one row per country/year/kpi)
-        ``time_series`` — aggregated time series (year, kpi, value)
-        ``stats``       — latest-year stats (kpi, year, sum, median, n_countries)
-    """
-    filtered = filter_data(long_df, countries=countries, kpis=kpis, year_range=year_range)
-    time_series = aggregate_time_series(filtered, mode=agg_mode)
-    stats = latest_stats(filtered, reference_year=reference_year)
+    # 3. Time series follows the country selection
+    time_series = aggregate_time_series(
+        filtered,
+        mode=agg_mode
+    )
+
+    # 4. Calculate statistics separately
+    country_stats = latest_stats(
+        filtered,
+        reference_year=reference_year
+    )
+
+    consortium_stats = latest_stats(
+        filtered_all,
+        reference_year=reference_year
+    )
+
+    # 5. Combine: country-specific Sum + consortium Median
+    stats = country_stats[['kpi', 'year', 'sum']].merge(
+        consortium_stats[['kpi', 'median', 'n_countries']],
+        on='kpi',
+        how='outer'
+    )
+
     return {
         'filtered': filtered,
         'time_series': time_series,
